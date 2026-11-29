@@ -28,6 +28,9 @@ To refresh by hand, go to **Actions → Update gold data → Run workflow**.
 | `data/meta.json` | NAV date, last flow month, last refresh time. |
 | `data/backtest.json` | Static backtest results (Jan 2012 to Nov 2026). |
 | `scripts/update.py` | Data refresher. |
+| `metals/index.html` | Metals Fair-Value Monitor page (Chart.js from cdnjs). |
+| `data/metals_config.json` | Bases, growth rates, gold premium and buy tiers. Edit this to change the strategy. |
+| `scripts/metals.py` | Metals refresher: writes `metals_daily.csv`, `metals_state.json/.csv`, `metals_series.json`. |
 
 ## Zone rules (checked in this order, using the previous month's data)
 
@@ -35,5 +38,15 @@ To refresh by hand, go to **Actions → Update gold data → Run workflow**.
 - **Hold:** 3-month flow percentile (vs the trailing 36 months) at 30 or below **and** NAV below its 10-month average.
 - **Accumulate more:** flow percentile at 60 or above. Deploy half of any parked cash.
 - **Accumulate:** otherwise, normal SIP.
+
+## Metals Fair-Value Monitor (`/metals/`)
+
+Gold and silver spot (Stooq, fallback Yahoo futures) and Gold BeES / Silver BeES (Yahoo, fallback AMFI via mfapi) are refreshed by the same daily workflow.
+
+- Each consolidation base is grown from its middle month at the long-run rate (15-20-year rolling returns: gold 8.0%, silver 7.6%). Base price = average of the 3 months around the middle month.
+- Silver fair zone: average of the lower half to average of the upper half of the base projections.
+- Gold fair zone: lowest recent-base projection × 1.15 to highest × 1.20 (central-bank premium).
+- Buy tiers are fixed points of the zone; ETF triggers = USD level × (ETF price ÷ metal price).
+- The script exits non-zero (failed run, GitHub emails you) if prices are over 5 days old, a day moves over 15%, or the ETF ratio jumps over 5%. A status change opens a GitHub issue.
 
 This is a backtested guide, not investment advice.

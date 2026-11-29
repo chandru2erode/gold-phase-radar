@@ -1,0 +1,44 @@
+{
+ "_note": "Edit this file to change bases, growth rates, premium or tiers. Prices are USD per troy ounce, monthly averages. Base price = average of the 3 months around the base's middle month.",
+ "gold": {
+  "name": "Gold",
+  "growth": 0.08,
+  "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.7-8.2%).",
+  "premium": [0.15, 0.20],
+  "premium_note": "Central-bank buying and de-dollarisation premium. Review yearly against World Gold Council central-bank purchases; cut to about 10% if buying falls back toward ~500 t a year.",
+  "zone_method": "minmax_premium",
+  "bases": [
+   {"label": "1990-2003", "start": "1990-02", "end": "2003-01", "lo": 256, "hi": 417, "mid": "1996-07", "base": 385, "include": false, "why": "Old market (central banks selling, no ETFs); 30-year compounding makes it unstable."},
+   {"label": "2003-2005", "start": "2003-09", "end": "2005-10", "lo": 379, "hi": 470, "mid": "2004-09", "base": 409, "include": false, "why": "Short pause inside the 2002-2011 bull run; pre-ETF era."},
+   {"label": "2013-2019", "start": "2013-07", "end": "2019-05", "lo": 1076, "hi": 1352, "mid": "2016-05", "base": 1260, "include": true, "why": "Recent base."},
+   {"label": "2020-2024", "start": "2020-08", "end": "2024-02", "lo": 1664, "hi": 2034, "mid": "2022-05", "base": 1874, "include": true, "why": "Recent base; already includes about two years of heavy central-bank buying."}
+  ],
+  "tiers": [
+   {"key": "t1", "name": "Start buying", "rule": "zone_hi", "share": 0.25},
+   {"key": "t2", "name": "Bulk buy", "rule": "zone_lo+0.7w", "share": 0.35},
+   {"key": "t3", "name": "Final tranche", "rule": "zone_lo", "share": 0.40}
+  ],
+  "etf": {"name": "Gold BeES", "yahoo": "GOLDBEES.NS", "mfapi": "140088"}
+ },
+ "silver": {
+  "name": "Silver",
+  "growth": 0.076,
+  "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.4-7.8%).",
+  "premium": [0, 0],
+  "premium_note": "No premium for silver.",
+  "zone_method": "halves",
+  "bases": [
+   {"label": "1990-2003", "start": "1990-01", "end": "2003-12", "lo": 3.65, "hi": 6.81, "mid": "1996-12", "base": 4.81, "include": true, "why": "Long base."},
+   {"label": "2016-2020", "start": "2016-01", "end": "2020-06", "lo": 14.11, "hi": 19.99, "mid": "2018-03", "base": 16.57, "include": true, "why": "Recent base."},
+   {"label": "2021-2024", "start": "2021-02", "end": "2024-03", "lo": 18.94, "hi": 27.50, "mid": "2022-08", "base": 19.25, "include": true, "why": "Recent base."},
+   {"label": "2024-2025", "start": "2024-05", "end": "2025-05", "lo": 28.53, "hi": 32.53, "mid": "2024-10", "base": 31.21, "include": true, "why": "Last base before the 2025-26 spike (tight 13-month range)."}
+  ],
+  "tiers": [
+   {"key": "t1", "name": "Start buying", "rule": "zone_hi", "share": 0.20},
+   {"key": "t2", "name": "Add", "rule": "zone_mid", "share": 0.25},
+   {"key": "t3", "name": "Bulk buy", "rule": "zone_lo+0.25w", "share": 0.30},
+   {"key": "t4", "name": "Final tranche", "rule": "min_proj", "share": 0.25}
+  ],
+  "etf": {"name": "Silver BeES", "yahoo": "SILVERBEES.NS", "mfapi_search": "Nippon India Silver ETF"}
+ }
+}

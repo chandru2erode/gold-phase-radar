@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Metals Fair-Value Monitor</title>
+<meta name="description" content="Gold and silver against their projected fair value from past consolidation bases, with staged buy levels in USD and Gold BeES / Silver BeES prices. Updated daily.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap">
+<style>
+:root{
+  --bg:#f7f6f2; --panel:#ffffff; --fg:#1d1c19; --muted:#6b675e; --line:#e3dfd5;
+  --gold:#a8781c; --silver:#6f7782; --ok:#2f8a4e; --warn:#c98a0b; --bad:#c2412d; --grid:#ece8de; --banner:#fbefd6;
+  --zone:rgba(47,138,78,.13); --zoneline:#2f8a4e; --box:rgba(110,100,180,.10); --boxline:#7f77dd;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151411; --panel:#1e1d19; --fg:#ece9e1; --muted:#a19b8e; --line:#34312a;
+  --gold:#d8a64a; --silver:#b8c0ca; --ok:#4fb873; --warn:#e0a73a; --bad:#e2664f; --grid:#2a2823; --banner:#3a2e14;
+  --zone:rgba(79,184,115,.16); --zoneline:#4fb873; --box:rgba(144,133,233,.12); --boxline:#9085e9; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(28px,4vw,40px);margin:0;letter-spacing:-.01em}
+h2{font-size:17px;font-weight:600;margin:0}
+h3{font-size:14.5px;font-weight:600;margin:6px 0 0}
+a{color:var(--gold)}
+.lede{margin:6px 0 0;max-width:80ch;font-size:16px}
+.muted{color:var(--muted);font-size:13px;line-height:1.55;margin:0}
+.stamp{font-size:12px;color:var(--muted);margin:6px 0 0}
+.banner{background:var(--banner);border:1px solid var(--warn);border-radius:10px;padding:12px 14px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.mcard{border-top:3px solid var(--c)}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.big{font-family:var(--serif);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid currentColor}
+.chip.above{color:var(--warn)} .chip.buy{color:var(--ok)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.kv div{display:flex;flex-direction:column}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:30px;margin:4px 0 2px}
+.meter .bar{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:3px;background:var(--grid)}
+.meter .z{position:absolute;top:10px;height:10px;background:var(--zone);border:1px solid var(--zoneline);border-radius:3px}
+.meter .tk{position:absolute;top:6px;width:2px;height:18px;background:var(--zoneline)}
+.meter .now{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--c)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+button{font:inherit;font-size:13px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:10px;display:inline-block;border-radius:2px}
+.chartbox{position:relative;height:460px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+td.l,th.l{text-align:left;white-space:normal}
+tr.hit td{color:var(--ok);font-weight:600}
+tr.off td{color:var(--muted)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px}
+.steps li{font-size:14px}
+.steps p{margin:4px 0 0;color:var(--muted);font-size:13px}
+code,.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--grid);padding:1px 5px;border-radius:4px}
+.err{color:var(--bad)}
+@media (max-width:560px){.chartbox{height:360px}.big{font-size:28px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Metals Fair-Value Monitor</h1>
+    <p class="lede" id="lede">Loading the latest prices…</p>
+    <p class="stamp" id="stamp"></p>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="cards" id="cards" aria-label="Where each metal stands today"></section>
+
+  <section class="card" aria-labelledby="ch-h">
+    <div class="row">
+      <h2 id="ch-h">Price against the projected fair value</h2>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Metal"><button data-m="gold" aria-pressed="true">Gold</button><button data-m="silver" aria-pressed="false">Silver</button></div>
+        <div class="seg" role="group" aria-label="Period"><button data-r="all" aria-pressed="false">Since 2010</button><button data-r="5" aria-pressed="true">5Y</button><button data-r="2" aria-pressed="false">2Y</button><button data-r="1" aria-pressed="false">1Y</button></div>
+        <button id="logbtn" aria-pressed="false">Log scale</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chartbox"><canvas id="chart" role="img" aria-label="Metal price with base projections, fair zone and buy levels"></canvas></div>
+    <p class="muted">USD per troy ounce, weekly closes plus the latest day. Lines continue 12 months ahead so you can see where the levels will be. Shaded boxes are the consolidation bases; dashed lines grow each base at the long-run rate.</p>
+  </section>
+
+  <section class="card" aria-labelledby="t-h">
+    <h2 id="t-h">Buy levels today: <span id="t-metal"></span></h2>
+    <div class="tw"><table id="tiers"></table></div>
+    <p class="muted" id="t-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="c-h">
+    <h2 id="c-h">How the numbers are calculated: <span id="c-metal"></span></h2>
+    <ol class="steps" id="calc"></ol>
+  </section>
+
+  <section class="card" aria-labelledby="r-h">
+    <h2 id="r-h">Rules that go with these levels</h2>
+    <ul class="steps" style="list-style:disc">
+      <li><b>Buy only to fill the allocation gap.</b><p>A tier tells you how fast to fill the gold or silver slice of the 15% commodities target, never how big it should be. Shares in the table are shares of that gap.</p></li>
+      <li><b>Emergency fund and committed spending first.</b><p>No bulk tranches until the emergency fund is built and committed payments (like the Vemuluru construction) are covered. SIPs continue regardless.</p></li>
+      <li><b>Levels rise every day.</b><p>The fair zone grows at the growth rate (about 8% a year for gold, 7.6% for silver), so a sideways price slowly becomes cheap without falling. Do not anchor to an old number; use this page.</p></li>
+      <li><b>Prices can overshoot below the zone.</b><p>After the 2011 peak silver fell about 50% below trend. Keep the later tranches for lower levels instead of spending everything at the first trigger.</p></li>
+      <li><b>Review the assumptions every quarter.</b><p>Bases, growth rates and the gold premium live in <code>data/metals_config.json</code>. Cut the gold premium toward 10% if central-bank buying falls back toward ~500 t a year.</p></li>
+      <li><b>Big decisions still go through the Bull/Bear/Judge council.</b><p>This page is a rules-based signal, not investment advice.</p></li>
+    </ul>
+  </section>
+
+  <p class="muted">Data: Stooq spot prices (fallback: Yahoo Finance futures), Yahoo Finance / AMFI for Gold BeES and Silver BeES, refreshed every weekday evening by a GitHub Action. <a href="../">Back to Gold Phase Radar</a></p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const usd = (v, m) => v == null ? '—' : '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: m === 'silver' ? 2 : 0, maximumFractionDigits: m === 'silver' ? 2 : 0});
+const inr = v => v == null ? '—' : '₹' + Number(v).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = (v, d=1) => v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(d) + '%';
+const dLabel = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S, SER, M = 'gold', R = '5', LOG = false, chart;
+const TIERC = ['#2f8a4e', '#1f7a99', '#6250d6', '#c2412d'];
+
+Promise.all([
+  fetch('../data/metals_state.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error('state ' + r.status); return r.json(); }),
+  fetch('../data/metals_series.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error('series ' + r.status); return r.json(); })
+]).then(([s, ser]) => { S = s; SER = ser; init(); }).catch(e => {
+  document.getElementById('lede').innerHTML = '<span class="err">Could not load the data files (' + esc(e.message) + '). The first daily update may not have run yet; check the repository Actions tab.</span>';
+});
+
+function init() {
+  const g = S.metals.gold, s = S.metals.silver;
+  const line = m => `${m.name} is ${usd(m.price, m === s ? 'silver' : 'gold')}, ${m.status < 0 ? Math.abs(m.vs_zone_hi_pct).toFixed(1) + '% above its fair zone' : m.status_label.toLowerCase()}`;
+  document.getElementById('lede').textContent = line(g) + '. ' + line(s) + '.';
+  document.getElementById('stamp').textContent = `Prices as of ${dLabel(g.date)} · USD/INR ${S.usdinr ?? '—'} · refreshed ${new Date(S.updated_at).toLocaleString('en-IN', {dateStyle: 'medium', timeStyle: 'short'})} IST`;
+  const msgs = [...(S.problems || [])];
+  const ageH = (Date.now() - new Date(S.updated_at)) / 36e5;
+  if (ageH > 96) msgs.unshift(`The data has not refreshed for ${Math.round(ageH / 24)} days. The daily update may be failing; check the Actions tab before acting on these numbers.`);
+  if (msgs.length) { const b = document.getElementById('banner'); b.hidden = false; b.innerHTML = '<strong>Check before acting:</strong> ' + msgs.map(esc).join(' '); }
+  document.getElementById('cards').innerHTML = ['gold', 'silver'].map(card).join('');
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { M = b.dataset.m; press('[data-m]', b); draw(); });
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { R = b.dataset.r; press('[data-r]', b); draw(); });
+  document.getElementById('logbtn').onclick = e => { LOG = !LOG; e.target.setAttribute('aria-pressed', LOG); draw(); };
+  draw();
+}
+function press(sel, b) { document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b)); }
+
+function card(m) {
+  const d = S.metals[m], col = m === 'gold' ? 'var(--gold)' : 'var(--silver)';
+  const lo = Math.min(d.tiers[d.tiers.length - 1].usd, d.price) * 0.92, hi = Math.max(d.zone_hi, d.price) * 1.06;
+  const x = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  const ticks = d.tiers.map(t => `<span class="tk" style="left:${x(t.usd)}" title="${esc(t.name)} ${usd(t.usd, m)}"></span>`).join('');
+  const nt = d.next_tier;
+  return `<article class="card mcard" style="--c:${col}">
+    <div class="row"><h2>${d.name}</h2><span class="chip ${d.status < 0 ? 'above' : 'buy'}">${esc(d.status_label)}</span></div>
+    <div class="row"><span class="big">${usd(d.price, m)}</span><span class="muted">${d.etf ? esc(d.etf.name) + ' ' + inr(d.etf.price) + ' (' + dLabel(d.etf.date) + ')' : ''}</span></div>
+    <div class="meter" aria-hidden="true"><span class="bar"></span><span class="z" style="left:${x(d.zone_lo)};width:calc(${x(d.zone_hi)} - ${x(d.zone_lo)})"></span>${ticks}<span class="now" style="left:${x(d.price)}"></span></div>
+    <div class="kv">
+      <div><span class="k">Fair zone today</span><b>${usd(d.zone_lo, m)} – ${usd(d.zone_hi, m)}</b></div>
+      <div><span class="k">Price vs top of zone</span><b>${pct(d.vs_zone_hi_pct)}</b></div>
+      <div><span class="k">Trend value (bases)</span><b>${usd(d.normal_lo, m)} – ${usd(d.normal_hi, m)}</b></div>
+      <div><span class="k">Next level</span><b>${nt ? esc(nt.name) + ' at ' + usd(nt.usd, m) + ' (' + pct(nt.drop_pct) + ')' : 'All levels reached'}</b></div>
+    </div>
+    <p class="muted">${nt && d.etf ? `${esc(d.etf.name)} trigger for the next level: <b>${inr(nt.usd * d.etf.ratio)}</b> at today's ETF-to-${m} ratio.` : ''}</p>
+  </article>`;
+}
+
+function draw() {
+  const d = S.metals[M], ser = SER.metals[M], col = css(M === 'gold' ? '--gold' : '--silver');
+  const t = ser.t.map(s => Date.parse(s + 'T00:00:00Z'));
+  const pts = arr => arr.map((v, i) => ({x: t[i], y: v}));
+  const last = Date.parse(d.date + 'T00:00:00Z');
+  const xmin = R === 'all' ? t[0] : last - (+R) * 365.25 * 864e5, xmax = Math.min(t[t.length - 1], last + (R === '1' ? 180 : 365) * 864e5);
+  const ds = [];
+  ds.push({label: 'Fair zone top', data: pts(ser.zone_hi), borderColor: css('--zoneline'), borderWidth: 1, pointRadius: 0, fill: '+1', backgroundColor: css('--zone'), order: 5});
+  ds.push({label: 'Fair zone bottom', data: pts(ser.zone_lo), borderColor: css('--zoneline'), borderWidth: 1, pointRadius: 0, fill: false, order: 5});
+  Object.keys(ser.tiers).forEach((k, i) => ds.push({label: ser.tier_names[k], data: pts(ser.tiers[k]), borderColor: TIERC[i % 4], borderWidth: 1.2, borderDash: [2, 3], pointRadius: 0, fill: false, order: 4}));
+  ser.boxes.forEach(b => ds.push({label: 'Base ' + b.label, data: pts(ser.base_lines[b.label]), borderColor: b.include ? css('--boxline') : css('--muted'), borderWidth: 1, borderDash: [6, 4], pointRadius: 0, fill: false, order: 3, hidden: false, _base: true, _inc: b.include}));
+  ds.push({label: 'Trend value (average of bases)', data: pts(ser.normal), borderColor: css('--fg'), borderWidth: 1.2, borderDash: [8, 4], pointRadius: 0, fill: false, order: 2});
+  ds.push({label: d.name + ' price', data: pts(ser.price), borderColor: col, borderWidth: 2, pointRadius: 0, fill: false, order: 1, spanGaps: true});
+  // y range from visible data
+  let ylo = Infinity, yhi = -Infinity;
+  ds.forEach(s => { if (s._base && !s._inc) return; s.data.forEach(p => { if (p.y != null && p.x >= xmin && p.x <= xmax) { ylo = Math.min(ylo, p.y); yhi = Math.max(yhi, p.y); } }); });
+  ser.boxes.forEach(b => { const bs = Date.parse(b.start + '-01T00:00:00Z'), be = Date.parse(b.end + '-28T00:00:00Z'); if (be >= xmin && bs <= xmax) { ylo = Math.min(ylo, b.lo); yhi = Math.max(yhi, b.hi); } });
+  const step = Math.pow(10, Math.floor(Math.log10(yhi - ylo))) / 2;
+  ylo = Math.floor(ylo * 0.97 / step) * step; yhi = Math.ceil(yhi * 1.03 / step) * step; const pad = 0;
+  const boxes = {id: 'boxes', beforeDatasetsDraw(c) {
+    const {ctx, chartArea: a, scales: {x, y}} = c; ctx.save(); ctx.beginPath(); ctx.rect(a.left, a.top, a.width, a.height); ctx.clip();
+    ser.boxes.forEach(b => {
+      const x1 = x.getPixelForValue(Date.parse(b.start + '-01T00:00:00Z')), x2 = x.getPixelForValue(Date.parse(b.end + '-28T00:00:00Z'));
+      const y1 = y.getPixelForValue(b.hi), y2 = y.getPixelForValue(b.lo);
+      ctx.fillStyle = css('--box'); ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = b.include ? css('--boxline') : css('--muted'); ctx.strokeRect(x1, y1, x2 - x1, y2 - y1); ctx.setLineDash([]);
+      ctx.fillStyle = b.include ? css('--boxline') : css('--muted'); ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(b.label + (b.include ? '' : ' (not used)'), (x1 + x2) / 2, y1 - 6);
+    });
+    const xl = x.getPixelForValue(last); ctx.strokeStyle = css('--muted'); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(xl, a.top); ctx.lineTo(xl, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = css('--muted'); ctx.textAlign = 'left'; ctx.fillText('today', xl + 4, a.top + 12); ctx.restore();
+  }};
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('chart'), {type: 'line', data: {datasets: ds}, plugins: [boxes],
+    options: {responsive: true, maintainAspectRatio: false, animation: false, parsing: false, normalized: true,
+      interaction: {mode: 'nearest', axis: 'x', intersect: false},
+      plugins: {legend: {display: false}, tooltip: {filter: i => i.raw.y != null && !(i.dataset._base && !i.dataset._inc),
+        callbacks: {title: it => it.length ? dLabel(new Date(it[0].raw.x).toISOString().slice(0, 10)) : '', label: i => i.dataset.label + ': ' + usd(i.raw.y, M)}}},
+      scales: {x: {type: 'linear', min: xmin, max: xmax, grid: {display: false}, ticks: {color: css('--muted'), maxTicksLimit: 8, callback: v => new Date(v).toLocaleDateString('en-GB', {month: 'short', year: 'numeric', timeZone: 'UTC'})}},
+        y: {type: LOG ? 'logarithmic' : 'linear', min: Math.max(LOG ? 1 : 0, ylo - pad), max: yhi + pad, grid: {color: css('--grid')}, ticks: {color: css('--muted'), maxTicksLimit: 8, callback: v => usd(v, M)}}}}});
+  document.getElementById('legend').innerHTML = [
+    `<span><i style="background:${col}"></i>${d.name} price</span>`,
+    `<span><i style="background:${css('--zone')};border:1px solid ${css('--zoneline')}"></i>Fair zone</span>`,
+    `<span><i style="border-top:2px dashed ${css('--fg')};height:0"></i>Trend value</span>`,
+    `<span><i style="border-top:2px dashed ${css('--boxline')};height:0"></i>Base projections</span>`,
+    ...Object.keys(ser.tiers).map((k, i) => `<span><i style="border-top:2px dotted ${TIERC[i % 4]};height:0"></i>${esc(ser.tier_names[k])}</span>`)].join('');
+  tierTable(d); calc(d);
+}
+
+function tierTable(d) {
+  document.getElementById('t-metal').textContent = d.name;
+  const e = d.etf;
+  document.getElementById('tiers').innerHTML = `<thead><tr><th>Level</th><th>Share of gap</th><th class="l">Rule</th><th>USD / oz</th><th>${e ? esc(e.name) : 'ETF'}</th><th>From today</th><th>Status</th></tr></thead><tbody>` +
+    `<tr><td>Today</td><td></td><td class="l">Latest price</td><td>${usd(d.price, M)}</td><td>${e ? inr(e.price) : '—'}</td><td></td><td></td></tr>` +
+    d.tiers.map(t => `<tr class="${t.hit ? 'hit' : ''}"><td>${esc(t.name)}</td><td>${Math.round(t.share * 100)}%</td><td class="l">${esc(t.rule)}</td><td>${usd(t.usd, M)}</td><td>${inr(t.etf)}</td><td>${pct(t.gap_pct)}</td><td>${t.hit ? 'Reached' : 'Waiting'}</td></tr>`).join('') + '</tbody>';
+  document.getElementById('t-note').textContent = d.status < 0
+    ? `Above every level: keep the SIP running and add no lumpsum. ${d.next_tier ? d.name + ' needs to fall ' + Math.abs(d.next_tier.drop_pct).toFixed(1) + '% to reach "' + d.next_tier.name + '".' : ''}`
+    : `"${d.tiers[d.status].name}" is reached: deploy that tranche's share of the remaining allocation gap (after the emergency fund is in place). Lower tranches wait for their own levels.`;
+}
+
+function calc(d) {
+  document.getElementById('c-metal').textContent = d.name;
+  const e = d.etf, r = d.growth;
+  const baseRows = d.bases.map(b => `<tr class="${b.include ? '' : 'off'}"><td>${esc(b.label)}</td><td>${b.start} → ${b.end}</td><td>${usd(b.lo, M)} – ${usd(b.hi, M)}</td><td>${b.mid}</td><td>${usd(b.base, M)}</td><td>${b.years.toFixed(1)}</td><td><span class="f">${usd(b.base, M)} × ${(1 + r).toFixed(3)}^${b.years.toFixed(1)}</span></td><td><b>${usd(b.proj, M)}</b></td><td class="l">${b.include ? 'Used' : 'Not used: ' + esc(b.why)}</td></tr>`).join('');
+  const prem = d.premium[1] > 0;
+  document.getElementById('calc').innerHTML = `
+    <li><b>Growth rate: ${(r * 100).toFixed(1)}% a year.</b><p>${esc(d.growth_note)} Using only 15- and 20-year periods measures the long-run trend rather than where a sideways phase happened to start or end.</p></li>
+    <li><b>Bases (consolidation zones).</b><p>Two or more years in a price band with a flat trend, or 12+ months in a tight band, cut so each base starts after the prior fall and ends before the breakout. Base price = average of the three months around the middle month. Projection = base price × (1 + growth)^years since the middle month, as of ${dLabel(d.date)}.</p>
+      <div class="tw"><table><thead><tr><th>Base</th><th>Period</th><th>Range</th><th>Middle</th><th>Base price</th><th>Years</th><th>Formula</th><th>Projection today</th><th class="l">Used?</th></tr></thead><tbody>${baseRows}</tbody></table></div></li>
+    <li><b>Trend value: ${usd(d.normal_lo, M)} – ${usd(d.normal_hi, M)}</b> (lowest to highest projection of the bases used; average ${usd(d.normal_mid, M)}).</li>
+    ${prem ? `<li><b>Premium: ${Math.round(d.premium[0] * 100)}–${Math.round(d.premium[1] * 100)}%.</b><p>${esc(d.premium_note)}</p></li>` : ''}
+    <li><b>Fair zone: ${usd(d.zone_lo, M)} – ${usd(d.zone_hi, M)}.</b><p>${esc(d.zone_calc)}.</p></li>
+    <li><b>Buy levels.</b><p>${d.tiers.map(t => `${esc(t.name)} = ${esc(t.rule)} = ${usd(t.usd, M)}`).join('; ')}.</p></li>
+    <li><b>${e ? esc(e.name) : 'ETF'} prices.</b><p>${e ? `ETF price ÷ ${M} price on ${dLabel(e.date)} = ${inr(e.price)} ÷ ${usd(d.price, M)} = ${e.ratio.toFixed(5)} (60-day median ${e.ratio_median60.toFixed(5)}). Each USD level × this ratio gives the ETF trigger, so it already includes the rupee rate and India's import duty. The page warns if the ratio jumps more than 5%.` : 'ETF price unavailable today.'}</p></li>
+    <li><b>Data checks.</b><p>Sources today: ${esc((S.sources || []).join('; ') || 'kept from previous run')}. The update fails loudly (and GitHub emails you) if prices are more than 5 days old or a daily move exceeds 15%; this page also shows a warning if it has not refreshed for 4 days.</p></li>`;
+}
+</script>
+</body>
+</html>
