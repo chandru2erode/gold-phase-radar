@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-30T05:27+05:30",
+ "updated_at": "2026-11-30T05:28+05:30",
  "sources": [
   "gold: yahoo GC=F",
   "silver: yahoo SI=F",
@@ -11,7 +11,7 @@
   "gold": {
    "name": "Gold",
    "date": "2026-11-29",
-   "price": 3714.6,
+   "price": 3713.4,
    "age_days": 1,
    "growth": 0.08,
    "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.7-8.2%).",
@@ -26,7 +26,7 @@
    "zone_lo": 3056.9,
    "zone_hi": 3403.0,
    "zone_calc": "low = lowest projection 2,658.17 x 1.15; high = highest projection 2,835.84 x 1.20",
-   "vs_zone_hi_pct": 9.2,
+   "vs_zone_hi_pct": 9.1,
    "vs_normal_pct": 35.2,
    "status": -1,
    "status_label": "Above fair zone: SIP only",
@@ -42,7 +42,7 @@
      "share": 0.25,
      "rule": "top of fair zone",
      "usd": 3403.0,
-     "etf": 95.07,
+     "etf": 97.03,
      "gap_pct": -8.4,
      "hit": false
     },
@@ -52,7 +52,7 @@
      "share": 0.35,
      "rule": "bottom + 70% of zone width",
      "usd": 3299.17,
-     "etf": 92.17,
+     "etf": 94.07,
      "gap_pct": -11.2,
      "hit": false
     },
@@ -62,16 +62,16 @@
      "share": 0.4,
      "rule": "bottom of fair zone",
      "usd": 3056.9,
-     "etf": 85.4,
+     "etf": 87.16,
      "gap_pct": -17.7,
      "hit": false
     }
    ],
    "etf": {
     "name": "Gold BeES",
-    "date": "2026-11-29",
-    "price": 103.78,
-    "ratio": 0.027938404477370428,
+    "date": "2026-11-27",
+    "price": 103.77999877929688,
+    "ratio": 0.028514121330562345,
     "ratio_median60": 0.02877583981753312
    },
    "bases": [
@@ -133,7 +133,7 @@
   "silver": {
    "name": "Silver",
    "date": "2026-11-29",
-   "price": 44.28,
+   "price": 44.25,
    "age_days": 1,
    "growth": 0.076,
    "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.4-7.8%).",
@@ -149,13 +149,13 @@
    "zone_hi": 39.81,
    "zone_calc": "low = average of the lower half of projections (26.36, 31.36); high = average of the upper half (36.46, 43.16)",
    "vs_zone_hi_pct": 11.2,
-   "vs_normal_pct": 29.0,
+   "vs_normal_pct": 28.9,
    "status": -1,
    "status_label": "Above fair zone: SIP only",
    "next_tier": {
     "name": "Start buying",
     "usd": 39.81,
-    "drop_pct": -10.1
+    "drop_pct": -10.0
    },
    "tiers": [
     {
@@ -164,8 +164,8 @@
      "share": 0.2,
      "rule": "top of fair zone",
      "usd": 39.81,
-     "etf": 132.61,
-     "gap_pct": -10.1,
+     "etf": 136.02,
+     "gap_pct": -10.0,
      "hit": false
     },
     {
@@ -174,8 +174,8 @@
      "share": 0.25,
      "rule": "middle of fair zone",
      "usd": 34.33,
-     "etf": 114.37,
-     "gap_pct": -22.5,
+     "etf": 117.31,
+     "gap_pct": -22.4,
      "hit": false
     },
     {
@@ -184,7 +184,7 @@
      "share": 0.3,
      "rule": "bottom + 25% of zone width",
      "usd": 31.6,
-     "etf": 105.26,
+     "etf": 107.96,
      "gap_pct": -28.6,
      "hit": false
     },
@@ -194,16 +194,16 @@
      "share": 0.25,
      "rule": "lowest base projection",
      "usd": 26.36,
-     "etf": 87.8,
-     "gap_pct": -40.5,
+     "etf": 90.06,
+     "gap_pct": -40.4,
      "hit": false
     }
    ],
    "etf": {
     "name": "Silver BeES",
-    "date": "2026-11-29",
-    "price": 147.49,
-    "ratio": 3.331225181636449,
+    "date": "2026-11-27",
+    "price": 147.49000549316406,
+    "ratio": 3.4167305144852804,
     "ratio_median60": 3.4254008606029647
    },
    "bases": [
