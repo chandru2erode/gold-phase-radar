@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-30T05:28+05:30",
+ "updated_at": "2026-11-30T05:29+05:30",
  "sources": [
   "gold: yahoo GC=F",
   "silver: yahoo SI=F",
@@ -11,7 +11,7 @@
   "gold": {
    "name": "Gold",
    "date": "2026-11-29",
-   "price": 3713.4,
+   "price": 3708.9,
    "age_days": 1,
    "growth": 0.08,
    "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.7-8.2%).",
@@ -26,14 +26,14 @@
    "zone_lo": 3056.9,
    "zone_hi": 3403.0,
    "zone_calc": "low = lowest projection 2,658.17 x 1.15; high = highest projection 2,835.84 x 1.20",
-   "vs_zone_hi_pct": 9.1,
-   "vs_normal_pct": 35.2,
+   "vs_zone_hi_pct": 9.0,
+   "vs_normal_pct": 35.0,
    "status": -1,
    "status_label": "Above fair zone: SIP only",
    "next_tier": {
     "name": "Start buying",
     "usd": 3403.0,
-    "drop_pct": -8.4
+    "drop_pct": -8.2
    },
    "tiers": [
     {
@@ -43,7 +43,7 @@
      "rule": "top of fair zone",
      "usd": 3403.0,
      "etf": 97.03,
-     "gap_pct": -8.4,
+     "gap_pct": -8.2,
      "hit": false
     },
     {
@@ -53,7 +53,7 @@
      "rule": "bottom + 70% of zone width",
      "usd": 3299.17,
      "etf": 94.07,
-     "gap_pct": -11.2,
+     "gap_pct": -11.0,
      "hit": false
     },
     {
@@ -63,7 +63,7 @@
      "rule": "bottom of fair zone",
      "usd": 3056.9,
      "etf": 87.16,
-     "gap_pct": -17.7,
+     "gap_pct": -17.6,
      "hit": false
     }
    ],
@@ -133,7 +133,7 @@
   "silver": {
    "name": "Silver",
    "date": "2026-11-29",
-   "price": 44.25,
+   "price": 44.15,
    "age_days": 1,
    "growth": 0.076,
    "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.4-7.8%).",
@@ -148,14 +148,14 @@
    "zone_lo": 28.86,
    "zone_hi": 39.81,
    "zone_calc": "low = average of the lower half of projections (26.36, 31.36); high = average of the upper half (36.46, 43.16)",
-   "vs_zone_hi_pct": 11.2,
-   "vs_normal_pct": 28.9,
+   "vs_zone_hi_pct": 10.9,
+   "vs_normal_pct": 28.6,
    "status": -1,
    "status_label": "Above fair zone: SIP only",
    "next_tier": {
     "name": "Start buying",
     "usd": 39.81,
-    "drop_pct": -10.0
+    "drop_pct": -9.8
    },
    "tiers": [
     {
@@ -165,7 +165,7 @@
      "rule": "top of fair zone",
      "usd": 39.81,
      "etf": 136.02,
-     "gap_pct": -10.0,
+     "gap_pct": -9.8,
      "hit": false
     },
     {
@@ -175,7 +175,7 @@
      "rule": "middle of fair zone",
      "usd": 34.33,
      "etf": 117.31,
-     "gap_pct": -22.4,
+     "gap_pct": -22.2,
      "hit": false
     },
     {
@@ -185,7 +185,7 @@
      "rule": "bottom + 25% of zone width",
      "usd": 31.6,
      "etf": 107.96,
-     "gap_pct": -28.6,
+     "gap_pct": -28.4,
      "hit": false
     },
     {
@@ -195,7 +195,7 @@
      "rule": "lowest base projection",
      "usd": 26.36,
      "etf": 90.06,
-     "gap_pct": -40.4,
+     "gap_pct": -40.3,
      "hit": false
     }
    ],
