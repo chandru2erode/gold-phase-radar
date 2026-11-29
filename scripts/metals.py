@@ -132,14 +132,17 @@ def update_history(cfg, offline=None):
                 s = s[s > 0]
                 df = df.reindex(df.index.union(s.index))
                 df.loc[s.index, c] = s.values
-    df = df.sort_index()
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    df.index = pd.to_datetime(df.index).normalize()
+    df = df[~df.index.duplicated(keep="last")]
     df.index.name = "date"
     df = df[COLS] if set(COLS) <= set(df.columns) else df.reindex(columns=COLS)
     # keep only days with a metal price; carry FX and ETF forward over market holidays
+    df = df.apply(pd.to_numeric, errors="coerce").astype(float)
     df = df[df[["gold", "silver"]].notna().any(axis=1)]
     df[["usdinr", "goldbees", "silverbees"]] = df[["usdinr", "goldbees", "silverbees"]].ffill()
     df[["gold", "silver"]] = df[["gold", "silver"]].ffill()
-    df.round(4).to_csv(DAILY)
+    df.round(4).to_csv(DAILY, date_format="%Y-%m-%d")
     return df
 
 
@@ -315,4 +318,14 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        rc = main()
+    except Exception:
+        import traceback
+        tb = traceback.format_exc()
+        print(tb)
+        (ROOT / "data" / "metals_error.txt").write_text(dt.datetime.now(IST).isoformat(timespec="minutes") + "\n" + tb)
+        rc = 2
+    else:
+        (ROOT / "data" / "metals_error.txt").unlink(missing_ok=True)
+    sys.exit(rc)
