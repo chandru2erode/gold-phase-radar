@@ -229,6 +229,7 @@ def main():
         st = status_of(price, L["tiers"])
         # ETF conversion: ratio of ETF price to the USD metal price on the latest common date
         both = df[[m, etf_col]].dropna()
+        both = both[both.index.dayofweek < 5]  # ETF values are carried over weekends; use trading days only
         etf = None
         if len(both):
             rd = both.index[-1]
