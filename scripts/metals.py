@@ -1,4 +1,4 @@
-"""Gold and silver fair-value monitor (base projection method).
+"""Fair-value monitor for gold, silver and the Nifty 50 (base projection method).
 
 Run daily by the GitHub Action after scripts/update.py:
   1. Fetches daily USD spot-equivalent prices for gold and silver, USD/INR, and the
@@ -34,7 +34,8 @@ SERIES = DATA / "metals_series.json"
 ALERT = ROOT / "metals_alert.md"
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
-COLS = ["gold", "silver", "usdinr", "goldbees", "silverbees"]
+COLS = ["gold", "silver", "usdinr", "goldbees", "silverbees", "nifty", "niftybees"]
+ASSETS = [("gold", "goldbees"), ("silver", "silverbees"), ("nifty", "niftybees")]
 problems, notes = [], []
 
 
@@ -99,8 +100,15 @@ def fetch(cfg, start):
                     got[col] = s; notes.append(f"{col}: yahoo {yh}")
             except Exception as e2:
                 print("yahoo failed", col, e2)
+    # Nifty 50 index level (Yahoo ^NSEI).
+    try:
+        s = yahoo(["^NSEI"], start).get("^NSEI")
+        if s is not None and len(s):
+            got["nifty"] = s; notes.append("nifty: yahoo ^NSEI")
+    except Exception as e:
+        print("yahoo failed nifty", e)
     # ETFs: Yahoo market price first, then AMFI NAV via mfapi.
-    for col, m in [("goldbees", "gold"), ("silverbees", "silver")]:
+    for col, m in [("goldbees", "gold"), ("silverbees", "silver"), ("niftybees", "nifty")]:
         e = cfg[m]["etf"]
         try:
             s = yahoo([e["yahoo"]], start).get(e["yahoo"])
@@ -122,7 +130,7 @@ def update_history(cfg, offline=None):
     if offline:
         new = pd.read_csv(offline, index_col=0, parse_dates=True); notes.append(f"offline file {offline}")
     else:
-        start = "2010-01-01" if old.empty or old["gold"].dropna().empty else (old.index.max() - pd.Timedelta(days=14)).strftime("%Y-%m-%d")
+        start = "2010-01-01" if old.empty or any(c not in old or old[c].dropna().empty for c in ("gold", "silver", "nifty")) else (old.index.max() - pd.Timedelta(days=14)).strftime("%Y-%m-%d")
         new = fetch(cfg, start)
     df = old.copy()
     if not new.empty:
@@ -139,9 +147,9 @@ def update_history(cfg, offline=None):
     df = df[COLS] if set(COLS) <= set(df.columns) else df.reindex(columns=COLS)
     # keep only days with a metal price; carry FX and ETF forward over market holidays
     df = df.apply(pd.to_numeric, errors="coerce").astype(float)
-    df = df[df[["gold", "silver"]].notna().any(axis=1)]
-    df[["usdinr", "goldbees", "silverbees"]] = df[["usdinr", "goldbees", "silverbees"]].ffill()
-    df[["gold", "silver"]] = df[["gold", "silver"]].ffill()
+    df = df[df[["gold", "silver", "nifty"]].notna().any(axis=1)]
+    df[["usdinr", "goldbees", "silverbees", "niftybees"]] = df[["usdinr", "goldbees", "silverbees", "niftybees"]].ffill()
+    df[["gold", "silver", "nifty"]] = df[["gold", "silver", "nifty"]].ffill()
     df.round(4).to_csv(DAILY, date_format="%Y-%m-%d")
     return df
 
@@ -181,11 +189,15 @@ def levels(mcfg, when):
         zone_calc = (f"low = average of the lower half of projections ({', '.join(f'{x:,.2f}' for x in lower)}); "
                      f"high = average of the upper half ({', '.join(f'{x:,.2f}' for x in upper)})")
     w = zhi - zlo
+    mid = float(np.mean(inc))
     rule_val = {"zone_hi": zhi, "zone_mid": (zlo + zhi) / 2, "zone_lo": zlo,
                 "zone_lo+0.7w": zlo + 0.7 * w, "zone_lo+0.25w": zlo + 0.25 * w, "min_proj": inc_sorted[0]}
     rule_txt = {"zone_hi": "top of fair zone", "zone_mid": "middle of fair zone", "zone_lo": "bottom of fair zone",
                 "zone_lo+0.7w": "bottom + 70% of zone width", "zone_lo+0.25w": "bottom + 25% of zone width",
                 "min_proj": "lowest base projection"}
+    for f in (0.95, 0.9, 0.88, 0.85, 0.8):  # "trend*0.88" = 12% below the average projection
+        rule_val[f"trend*{f}"] = mid * f
+        rule_txt[f"trend*{f}"] = f"{round((1 - f) * 100)}% below trend value"
     tiers = [{**t, "usd": rule_val[t["rule"]], "rule_text": rule_txt[t["rule"]]} for t in mcfg["tiers"]]
     return {"bases": rows, "normal_lo": normal_lo, "normal_hi": normal_hi, "normal_mid": float(np.mean(inc)),
             "zone_lo": zlo, "zone_hi": zhi, "zone_calc": zone_calc, "tiers": tiers}
@@ -214,7 +226,11 @@ def main():
     state = {"updated_at": now_ist.isoformat(timespec="minutes"), "sources": notes, "metals": {}}
     series = {"metals": {}}
     alerts = []
-    for m, etf_col in [("gold", "goldbees"), ("silver", "silverbees")]:
+    for m, etf_col in ASSETS:
+        if m not in cfg or m not in df or df[m].dropna().empty:
+            if m in cfg:
+                problems.append(f"No {cfg[m]['name']} prices could be loaded.")
+            continue
         mc = cfg[m]
         s = df[m].dropna()
         last_date = s.index[-1]
@@ -245,7 +261,7 @@ def main():
             tiers_out.append({"key": t["key"], "name": t["name"], "share": t["share"], "rule": t["rule_text"],
                               "usd": round(t["usd"], 2), "etf": round(t["usd"] * etf["ratio"], 2) if etf else None,
                               "gap_pct": round((t["usd"] / price - 1) * 100, 1), "hit": price <= t["usd"]})
-        label = "Above fair zone: SIP only" if st < 0 else f"{L['tiers'][st]['name']} level reached"
+        label = ("Above fair zone: SIP only" if price > L["zone_hi"] else "Inside fair zone: SIP only") if st < 0 else f"{L['tiers'][st]['name']} level reached"
         nxt = L["tiers"][st + 1] if st + 1 < len(L["tiers"]) else None
         state["metals"][m] = {
             "name": mc["name"], "date": last_date.strftime("%Y-%m-%d"), "price": round(price, 2), "age_days": age,
@@ -257,7 +273,8 @@ def main():
             "next_tier": ({"name": nxt["name"], "usd": round(nxt["usd"], 2), "drop_pct": round((nxt["usd"] / price - 1) * 100, 1)} if nxt else None),
             "tiers": tiers_out, "etf": etf,
             "bases": [{k: (round(v, 2) if isinstance(v, float) else v) for k, v in b.items()} for b in L["bases"]],
-            "zone_method": mc["zone_method"],
+            "zone_method": mc["zone_method"], "unit": mc.get("unit", "$"), "unit_label": mc.get("unit_label", "USD per troy ounce"),
+            "decimals": mc.get("decimals", 0), "kind": mc.get("kind", "metal"),
         }
         p = prev.get("metals", {}).get(m)
         if p and p.get("status") != st:
@@ -307,7 +324,7 @@ def main():
             if v["etf"]:
                 w.writerow([f"{m}_etf_price", v["etf"]["price"]])
     if alerts:
-        ALERT.write_text("Metals buy-zone change\n" + "\n".join(alerts) + "\n\nhttps://chandru2erode.github.io/gold-phase-radar/metals/\n\nThis is a rules-based signal, not investment advice.")
+        ALERT.write_text("Fair-value monitor: buy-zone change\n" + "\n".join(alerts) + "\n\nhttps://chandru2erode.github.io/gold-phase-radar/metals/\n\nThis is a rules-based signal, not investment advice.")
     for m, v in state["metals"].items():
         print(f"{m}: {v['date']} ${v['price']} | zone {v['zone_lo']}-{v['zone_hi']} | {v['status_label']}")
     print("sources:", notes)
