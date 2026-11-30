@@ -1,8 +1,8 @@
 field,value
-updated_at,2026-11-30T05:29+05:30
+updated_at,2026-11-30T05:56+05:30
 usdinr,92.98
 gold_date,2026-11-29
-gold_price,3708.9
+gold_price,3710.0
 gold_status_label,Above fair zone: SIP only
 gold_normal_lo,2658.17
 gold_normal_hi,2835.84
@@ -17,13 +17,13 @@ gold_t3_usd,3056.9
 gold_t3_etf,87.16
 gold_etf_price,103.77999877929688
 silver_date,2026-11-29
-silver_price,44.15
+silver_price,44.53
 silver_status_label,Above fair zone: SIP only
 silver_normal_lo,26.36
 silver_normal_hi,43.16
 silver_zone_lo,28.86
 silver_zone_hi,39.81
-silver_vs_zone_hi_pct,10.9
+silver_vs_zone_hi_pct,11.8
 silver_t1_usd,39.81
 silver_t1_etf,136.02
 silver_t2_usd,34.33
@@ -33,3 +33,18 @@ silver_t3_etf,107.96
 silver_t4_usd,26.36
 silver_t4_etf,90.06
 silver_etf_price,147.49000549316406
+nifty_date,2026-11-29
+nifty_price,25607.2
+nifty_status_label,Start adding level reached
+nifty_normal_lo,26711.51
+nifty_normal_hi,28168.95
+nifty_zone_lo,26711.51
+nifty_zone_hi,28168.95
+nifty_vs_zone_hi_pct,-9.1
+nifty_t1_usd,26711.51
+nifty_t1_etf,304.59
+nifty_t2_usd,23933.92
+nifty_t2_etf,272.92
+nifty_t3_usd,21758.11
+nifty_t3_etf,248.11
+nifty_etf_price,292.0
