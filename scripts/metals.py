@@ -233,6 +233,8 @@ def main():
             continue
         mc = cfg[m]
         s = df[m].dropna()
+        if mc.get("kind") == "equity":
+            s = s[s.index.dayofweek < 5]  # index rows on weekends are carried forward, not trades
         last_date = s.index[-1]
         price = float(s.iloc[-1])
         age = (pd.Timestamp(now_ist.date()) - last_date).days
