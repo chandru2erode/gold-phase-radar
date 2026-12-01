@@ -8,14 +8,14 @@
  "flow_cr": 3474.03,
  "flow_percentile": 46,
  "signal_trend_pct": -7.0,
- "nav": 103.6487,
- "nav_date": "2026-11-27",
- "sma10_now": 120.52,
- "trend_now_pct": -14.0,
+ "nav": 102.6711,
+ "nav_date": "2026-11-30",
+ "sma10_now": 120.42,
+ "trend_now_pct": -14.7,
  "month_end_line": 122.4,
  "next_flow_month": "2026-11",
  "hold_if_flow_below_cr": 317,
  "add_if_flow_above_cr": 12056,
  "frenzy_if_flow_above_cr": 26984,
- "updated_at": "2026-11-30T05:56+05:30"
+ "updated_at": "2026-12-01T09:38+05:30"
 }
