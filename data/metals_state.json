@@ -1,19 +1,21 @@
 {
- "updated_at": "2026-12-03T01:03+05:30",
+ "updated_at": "2026-12-03T01:06+05:30",
  "sources": [
   "gold: yahoo GC=F",
   "silver: yahoo SI=F",
   "usdinr: yahoo INR=X",
   "nifty: yahoo ^NSEI",
+  "nasdaq: yahoo ^NDX",
   "goldbees: yahoo GOLDBEES.NS",
   "silverbees: yahoo SILVERBEES.NS",
-  "niftybees: yahoo NIFTYBEES.NS"
+  "niftybees: yahoo NIFTYBEES.NS",
+  "qqqm: yahoo QQQM"
  ],
  "metals": {
   "gold": {
    "name": "Gold",
    "date": "2026-12-02",
-   "price": 3691.3,
+   "price": 3688.5,
    "age_days": 1,
    "growth": 0.08,
    "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.7-8.2%).",
@@ -28,14 +30,14 @@
    "zone_lo": 3058.83,
    "zone_hi": 3405.16,
    "zone_calc": "low = lowest projection 2,659.86 x 1.15; high = highest projection 2,837.63 x 1.20",
-   "vs_zone_hi_pct": 8.4,
-   "vs_normal_pct": 34.3,
+   "vs_zone_hi_pct": 8.3,
+   "vs_normal_pct": 34.2,
    "status": -1,
    "status_label": "Above fair zone: SIP only",
    "next_tier": {
     "name": "Start buying",
     "usd": 3405.16,
-    "drop_pct": -7.8
+    "drop_pct": -7.7
    },
    "tiers": [
     {
@@ -44,8 +46,8 @@
      "share": 0.25,
      "rule": "top of fair zone",
      "usd": 3405.16,
-     "etf": 94.3,
-     "gap_pct": -7.8,
+     "etf": 94.37,
+     "gap_pct": -7.7,
      "hit": false
     },
     {
@@ -54,8 +56,8 @@
      "share": 0.35,
      "rule": "bottom + 70% of zone width",
      "usd": 3301.26,
-     "etf": 91.42,
-     "gap_pct": -10.6,
+     "etf": 91.49,
+     "gap_pct": -10.5,
      "hit": false
     },
     {
@@ -64,17 +66,18 @@
      "share": 0.4,
      "rule": "bottom of fair zone",
      "usd": 3058.83,
-     "etf": 84.71,
+     "etf": 84.77,
      "gap_pct": -17.1,
      "hit": false
     }
    ],
    "etf": {
     "name": "Gold BeES",
+    "currency": "\u20b9",
     "date": "2026-12-02",
     "price": 102.22,
-    "ratio": 0.027692140613833797,
-    "ratio_median60": 0.02877583981753312
+    "ratio": 0.02771316253219466,
+    "ratio_median60": 0.028775839520059826
    },
    "bases": [
     {
@@ -139,7 +142,7 @@
   "silver": {
    "name": "Silver",
    "date": "2026-12-02",
-   "price": 44.86,
+   "price": 44.81,
    "age_days": 1,
    "growth": 0.076,
    "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.4-7.8%).",
@@ -154,14 +157,14 @@
    "zone_lo": 28.88,
    "zone_hi": 39.83,
    "zone_calc": "low = average of the lower half of projections (26.37, 31.38); high = average of the upper half (36.48, 43.19)",
-   "vs_zone_hi_pct": 12.6,
-   "vs_normal_pct": 30.6,
+   "vs_zone_hi_pct": 12.5,
+   "vs_normal_pct": 30.4,
    "status": -1,
    "status_label": "Above fair zone: SIP only",
    "next_tier": {
     "name": "Start buying",
     "usd": 39.83,
-    "drop_pct": -11.2
+    "drop_pct": -11.1
    },
    "tiers": [
     {
@@ -170,8 +173,8 @@
      "share": 0.2,
      "rule": "top of fair zone",
      "usd": 39.83,
-     "etf": 128.43,
-     "gap_pct": -11.2,
+     "etf": 128.56,
+     "gap_pct": -11.1,
      "hit": false
     },
     {
@@ -180,8 +183,8 @@
      "share": 0.25,
      "rule": "middle of fair zone",
      "usd": 34.35,
-     "etf": 110.77,
-     "gap_pct": -23.4,
+     "etf": 110.88,
+     "gap_pct": -23.3,
      "hit": false
     },
     {
@@ -190,7 +193,7 @@
      "share": 0.3,
      "rule": "bottom + 25% of zone width",
      "usd": 31.62,
-     "etf": 101.94,
+     "etf": 102.04,
      "gap_pct": -29.5,
      "hit": false
     },
@@ -200,17 +203,18 @@
      "share": 0.25,
      "rule": "lowest base projection",
      "usd": 26.37,
-     "etf": 85.04,
-     "gap_pct": -41.2,
+     "etf": 85.12,
+     "gap_pct": -41.1,
      "hit": false
     }
    ],
    "etf": {
     "name": "Silver BeES",
+    "currency": "\u20b9",
     "date": "2026-12-02",
     "price": 144.64,
-    "ratio": 3.2242531884099868,
-    "ratio_median60": 3.431129163441926
+    "ratio": 3.227490894394382,
+    "ratio_median60": 3.431129122519068
    },
    "bases": [
     {
@@ -333,10 +337,11 @@
    ],
    "etf": {
     "name": "Nifty BeES",
+    "currency": "\u20b9",
     "date": "2026-12-02",
     "price": 292.65,
     "ratio": 0.011400467471756914,
-    "ratio_median60": 0.011407040403860716
+    "ratio_median60": 0.011407040715592325
    },
    "bases": [
     {
@@ -423,10 +428,161 @@
    "unit_label": "Nifty 50 index points (price index, no dividends)",
    "decimals": 0,
    "kind": "equity"
+  },
+  "nasdaq": {
+   "name": "Nasdaq-100",
+   "date": "2026-12-02",
+   "price": 27441.69,
+   "age_days": 1,
+   "growth": 0.12,
+   "growth_note": "Median and average of every 15- and 20-year rolling period of the Nasdaq-100 price index since 1985 (11.3-12.6%). The index has grown about 18% a year since 2009, so older bases project far below today; only recent bases are used, as with gold.",
+   "premium": [
+    0,
+    0
+   ],
+   "premium_note": "No premium.",
+   "normal_lo": 24205.52,
+   "normal_hi": 26222.92,
+   "normal_mid": 25214.22,
+   "zone_lo": 24205.52,
+   "zone_hi": 26222.92,
+   "zone_calc": "low = lowest projection 24,205.52 x 1.00; high = highest projection 26,222.92 x 1.00",
+   "vs_zone_hi_pct": 4.6,
+   "vs_normal_pct": 8.8,
+   "status": -1,
+   "status_label": "Above fair zone: SIP only",
+   "next_tier": {
+    "name": "Start buying",
+    "usd": 26222.92,
+    "drop_pct": -4.4
+   },
+   "tiers": [
+    {
+     "key": "t1",
+     "name": "Start buying",
+     "share": 0.3,
+     "rule": "top of fair zone",
+     "usd": 26222.92,
+     "etf": 262.81,
+     "gap_pct": -4.4,
+     "hit": false
+    },
+    {
+     "key": "t2",
+     "name": "Bulk buy",
+     "share": 0.4,
+     "rule": "bottom of fair zone",
+     "usd": 24205.52,
+     "etf": 242.59,
+     "gap_pct": -11.8,
+     "hit": false
+    },
+    {
+     "key": "t3",
+     "name": "Final tranche",
+     "share": 0.3,
+     "rule": "20% below trend value",
+     "usd": 20171.38,
+     "etf": 202.16,
+     "gap_pct": -26.5,
+     "hit": false
+    }
+   ],
+   "etf": {
+    "name": "QQQM",
+    "currency": "$",
+    "date": "2026-12-02",
+    "price": 275.0199890136719,
+    "ratio": 0.010021975882174045,
+    "ratio_median60": 0.010017838361628293
+   },
+   "bases": [
+    {
+     "label": "2004-2006",
+     "start": "2004-10",
+     "end": "2006-10",
+     "lo": 1447,
+     "hi": 1715,
+     "mid": "2005-10",
+     "base": 1600,
+     "include": false,
+     "why": "Old base; 21 years of compounding, and the index's makeup and profitability have changed a lot since.",
+     "years": 21.13,
+     "proj": 17544.17
+    },
+    {
+     "label": "2010-2012",
+     "start": "2010-10",
+     "end": "2012-02",
+     "lo": 2066,
+     "hi": 2567,
+     "mid": "2011-06",
+     "base": 2333,
+     "include": false,
+     "why": "The index has grown ~18% a year since, far above the 12% long-run rate, so this base projects ~50% below today.",
+     "years": 15.47,
+     "proj": 13462.53
+    },
+    {
+     "label": "2014-2016",
+     "start": "2014-08",
+     "end": "2016-07",
+     "lo": 3965,
+     "hi": 4653,
+     "mid": "2015-07",
+     "base": 4477,
+     "include": false,
+     "why": "Same issue: projects ~40% below today at the long-run rate.",
+     "years": 11.38,
+     "proj": 16266.13
+    },
+    {
+     "label": "2018-2019",
+     "start": "2018-01",
+     "end": "2019-10",
+     "lo": 6498,
+     "hi": 7898,
+     "mid": "2018-11",
+     "base": 6842,
+     "include": false,
+     "why": "Same issue: projects ~38% below today at the long-run rate.",
+     "years": 8.05,
+     "proj": 17030.13
+    },
+    {
+     "label": "2021-2023",
+     "start": "2021-01",
+     "end": "2023-05",
+     "lo": 11212,
+     "hi": 16237,
+     "mid": "2022-03",
+     "base": 14182,
+     "include": true,
+     "why": "Recent base (2021 top, 2022 bear market, recovery).",
+     "years": 4.72,
+     "proj": 24205.52
+    },
+    {
+     "label": "2024-2025",
+     "start": "2024-05",
+     "end": "2025-06",
+     "lo": 18351,
+     "hi": 21914,
+     "mid": "2024-11",
+     "base": 20798,
+     "include": true,
+     "why": "Recent base (includes the April 2025 tariff sell-off).",
+     "years": 2.05,
+     "proj": 26222.92
+    }
+   ],
+   "zone_method": "minmax_premium",
+   "unit": "",
+   "unit_label": "Nasdaq-100 index points (USD, price index, no dividends)",
+   "decimals": 0,
+   "kind": "equity"
   }
  },
  "usdinr": 92.97,
- "problems": [
-  "Silver BeES ratio moved -6.0% vs its 60-day median; ETF trigger prices may be off."
- ]
+ "problems": []
 }
