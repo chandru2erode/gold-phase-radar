@@ -1,4 +1,4 @@
-"""Fair-value monitor for gold, silver and the Nifty 50 (base projection method).
+"""Fair-value monitor for gold, silver, the Nifty 50 and the Nasdaq-100 (base projection method).
 
 Run daily by the GitHub Action after scripts/update.py:
   1. Fetches daily USD spot-equivalent prices for gold and silver, USD/INR, and the
@@ -34,8 +34,8 @@ SERIES = DATA / "metals_series.json"
 ALERT = ROOT / "metals_alert.md"
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
-COLS = ["gold", "silver", "usdinr", "goldbees", "silverbees", "nifty", "niftybees"]
-ASSETS = [("gold", "goldbees"), ("silver", "silverbees"), ("nifty", "niftybees")]
+COLS = ["gold", "silver", "usdinr", "goldbees", "silverbees", "nifty", "niftybees", "nasdaq", "qqqm"]
+ASSETS = [("gold", "goldbees"), ("silver", "silverbees"), ("nifty", "niftybees"), ("nasdaq", "qqqm")]
 problems, notes = [], []
 
 
@@ -100,15 +100,18 @@ def fetch(cfg, start):
                     got[col] = s; notes.append(f"{col}: yahoo {yh}")
             except Exception as e2:
                 print("yahoo failed", col, e2)
-    # Nifty 50 index level (Yahoo ^NSEI).
-    try:
-        s = yahoo(["^NSEI"], start).get("^NSEI")
-        if s is not None and len(s):
-            got["nifty"] = s; notes.append("nifty: yahoo ^NSEI")
-    except Exception as e:
-        print("yahoo failed nifty", e)
+    # Index levels: Nifty 50 (^NSEI) and Nasdaq-100 (^NDX) from Yahoo.
+    for col, yh in [("nifty", "^NSEI"), ("nasdaq", "^NDX")]:
+        try:
+            s = yahoo([yh], start).get(yh)
+            if s is not None and len(s):
+                got[col] = s; notes.append(f"{col}: yahoo {yh}")
+        except Exception as e:
+            print("yahoo failed", col, e)
     # ETFs: Yahoo market price first, then AMFI NAV via mfapi.
-    for col, m in [("goldbees", "gold"), ("silverbees", "silver"), ("niftybees", "nifty")]:
+    for col, m in [("goldbees", "gold"), ("silverbees", "silver"), ("niftybees", "nifty"), ("qqqm", "nasdaq")]:
+        if m not in cfg:
+            continue
         e = cfg[m]["etf"]
         try:
             s = yahoo([e["yahoo"]], start).get(e["yahoo"])
@@ -117,6 +120,8 @@ def fetch(cfg, start):
             got[col] = s; notes.append(f"{col}: yahoo {e['yahoo']}")
         except Exception as ex:
             print("yahoo failed", col, ex)
+            if not (e.get("mfapi") or e.get("mfapi_search")):
+                continue
             try:
                 code = e.get("mfapi") or mfapi_code(e["mfapi_search"])
                 s = mfapi(code); got[col] = s[s.index >= pd.Timestamp(start)]; notes.append(f"{col}: AMFI NAV {code}")
@@ -130,7 +135,7 @@ def update_history(cfg, offline=None):
     if offline:
         new = pd.read_csv(offline, index_col=0, parse_dates=True); notes.append(f"offline file {offline}")
     else:
-        start = "2010-01-01" if old.empty or any(c not in old or old[c].dropna().empty for c in ("gold", "silver", "nifty")) else (old.index.max() - pd.Timedelta(days=14)).strftime("%Y-%m-%d")
+        start = "2010-01-01" if old.empty or any(c not in old or old[c].dropna().empty for c in ("gold", "silver", "nifty", "nasdaq")) else (old.index.max() - pd.Timedelta(days=14)).strftime("%Y-%m-%d")
         new = fetch(cfg, start)
     df = old.copy()
     if not new.empty:
@@ -147,9 +152,9 @@ def update_history(cfg, offline=None):
     df = df[COLS] if set(COLS) <= set(df.columns) else df.reindex(columns=COLS)
     # keep only days with a metal price; carry FX and ETF forward over market holidays
     df = df.apply(pd.to_numeric, errors="coerce").astype(float)
-    df = df[df[["gold", "silver", "nifty"]].notna().any(axis=1)]
-    df[["usdinr", "goldbees", "silverbees", "niftybees"]] = df[["usdinr", "goldbees", "silverbees", "niftybees"]].ffill()
-    df[["gold", "silver", "nifty"]] = df[["gold", "silver", "nifty"]].ffill()
+    df = df[df[["gold", "silver", "nifty", "nasdaq"]].notna().any(axis=1)]
+    df[["usdinr", "goldbees", "silverbees", "niftybees", "qqqm"]] = df[["usdinr", "goldbees", "silverbees", "niftybees", "qqqm"]].ffill()
+    df[["gold", "silver", "nifty", "nasdaq"]] = df[["gold", "silver", "nifty", "nasdaq"]].ffill()
     df.round(4).to_csv(DAILY, date_format="%Y-%m-%d")
     return df
 
@@ -254,9 +259,9 @@ def main():
             ratio = float(both[etf_col].iloc[-1] / both[m].iloc[-1])
             hist = (both[etf_col] / both[m]).iloc[-60:]
             med = float(hist.median())
-            if abs(ratio / med - 1) > 0.05:
+            if abs(ratio / med - 1) > 0.08:  # Indian ETF closes before the US day ends, so 5-6% gaps happen on big metal days
                 problems.append(f"{mc['etf']['name']} ratio moved {ratio/med-1:+.1%} vs its 60-day median; ETF trigger prices may be off.")
-            etf = {"name": mc["etf"]["name"], "date": rd.strftime("%Y-%m-%d"), "price": float(both[etf_col].iloc[-1]),
+            etf = {"name": mc["etf"]["name"], "currency": mc["etf"].get("currency", "₹"), "date": rd.strftime("%Y-%m-%d"), "price": float(both[etf_col].iloc[-1]),
                    "ratio": ratio, "ratio_median60": med}
         tiers_out = []
         for i, t in enumerate(L["tiers"]):

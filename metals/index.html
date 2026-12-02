@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fair-Value Monitor</title>
-<meta name="description" content="Gold, silver and the Nifty 50 against their projected fair value from past consolidation bases, with staged buy levels and Gold BeES / Silver BeES / Nifty BeES trigger prices. Updated daily.">
+<meta name="description" content="Gold, silver, the Nifty 50 and the Nasdaq-100 against their projected fair value from past consolidation bases, with staged buy levels and Gold BeES / Silver BeES / Nifty BeES / QQQM trigger prices. Updated daily.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap">
 <style>
 :root{
   --bg:#f7f6f2; --panel:#ffffff; --fg:#1d1c19; --muted:#6b675e; --line:#e3dfd5;
-  --gold:#a8781c; --silver:#6f7782; --equity:#2b6cb0; --ok:#2f8a4e; --warn:#c98a0b; --bad:#c2412d; --grid:#ece8de; --banner:#fbefd6;
+  --gold:#a8781c; --silver:#6f7782; --equity:#2b6cb0; --nasdaq:#7c3aed; --ok:#2f8a4e; --warn:#c98a0b; --bad:#c2412d; --grid:#ece8de; --banner:#fbefd6;
   --zone:rgba(47,138,78,.13); --zoneline:#2f8a4e; --box:rgba(110,100,180,.10); --boxline:#7f77dd;
   --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#151411; --panel:#1e1d19; --fg:#ece9e1; --muted:#a19b8e; --line:#34312a;
-  --gold:#d8a64a; --silver:#b8c0ca; --equity:#6aa5e8; --ok:#4fb873; --warn:#e0a73a; --bad:#e2664f; --grid:#2a2823; --banner:#3a2e14;
+  --gold:#d8a64a; --silver:#b8c0ca; --equity:#6aa5e8; --nasdaq:#a78bfa; --ok:#4fb873; --warn:#e0a73a; --bad:#e2664f; --grid:#2a2823; --banner:#3a2e14;
   --zone:rgba(79,184,115,.16); --zoneline:#4fb873; --box:rgba(144,133,233,.12); --boxline:#9085e9; color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans)}
@@ -29,7 +29,7 @@ a{color:var(--gold)}
 .muted{color:var(--muted);font-size:13px;line-height:1.55;margin:0}
 .stamp{font-size:12px;color:var(--muted);margin:6px 0 0}
 .banner{background:var(--banner);border:1px solid var(--warn);border-radius:10px;padding:12px 14px;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .mcard{border-top:3px solid var(--c)}
 .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
@@ -76,7 +76,7 @@ code,.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
 <main class="wrap">
   <header>
     <h1>Fair-Value Monitor</h1>
-    <p class="stamp" style="margin-top:2px">Gold · Silver · Nifty 50 — one method: grow past consolidation bases at the long-run rate, buy in tranches below the fair zone.</p>
+    <p class="stamp" style="margin-top:2px">Gold · Silver · Nifty 50 · Nasdaq-100 — one method: grow past consolidation bases at the long-run rate, buy in tranches below the fair zone.</p>
     <p class="lede" id="lede">Loading the latest prices…</p>
     <p class="stamp" id="stamp"></p>
   </header>
@@ -88,7 +88,7 @@ code,.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
     <div class="row">
       <h2 id="ch-h">Price against the projected fair value</h2>
       <div class="controls">
-        <div class="seg" role="group" aria-label="Asset"><button data-m="gold" aria-pressed="true">Gold</button><button data-m="silver" aria-pressed="false">Silver</button><button data-m="nifty" aria-pressed="false">Nifty 50</button></div>
+        <div class="seg" role="group" aria-label="Asset"><button data-m="gold" aria-pressed="true">Gold</button><button data-m="silver" aria-pressed="false">Silver</button><button data-m="nifty" aria-pressed="false">Nifty 50</button><button data-m="nasdaq" aria-pressed="false">Nasdaq-100</button></div>
         <div class="seg" role="group" aria-label="Period"><button data-r="all" aria-pressed="false">Since 2010</button><button data-r="5" aria-pressed="true">5Y</button><button data-r="2" aria-pressed="false">2Y</button><button data-r="1" aria-pressed="false">1Y</button></div>
         <button id="logbtn" aria-pressed="false">Log scale</button>
       </div>
@@ -112,17 +112,18 @@ code,.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
   <section class="card" aria-labelledby="r-h">
     <h2 id="r-h">Rules that go with these levels</h2>
     <ul class="steps" style="list-style:disc">
-      <li><b>Buy only to fill the allocation gap.</b><p>A tier tells you how fast to fill the gap to your target weight (the gold or silver slice of the 15% commodities target, or the large-cap equity slice for the Nifty), never how big it should be. Shares in the table are shares of that gap.</p></li>
+      <li><b>Buy only to fill the allocation gap.</b><p>A tier tells you how fast to fill the gap to your target weight (the gold or silver slice of the 15% commodities target, the large-cap equity slice for the Nifty, or the 5% US slot for the Nasdaq-100), never how big it should be. Shares in the table are shares of that gap.</p></li>
       <li><b>Emergency fund and committed spending first.</b><p>No bulk tranches until the emergency fund is built and committed payments (like the Vemuluru construction) are covered. SIPs continue regardless.</p></li>
-      <li><b>Levels rise every day.</b><p>The fair zone grows at the growth rate (about 8% a year for gold, 7.6% for silver, 12% for the Nifty 50), so a sideways price slowly becomes cheap without falling. Do not anchor to an old number; use this page.</p></li>
+      <li><b>Levels rise every day.</b><p>The fair zone grows at the growth rate (about 8% a year for gold, 7.6% for silver, 12% for the Nifty 50 and the Nasdaq-100), so a sideways price slowly becomes cheap without falling. Do not anchor to an old number; use this page.</p></li>
       <li><b>Prices can overshoot below the zone.</b><p>After the 2011 peak silver fell about 50% below trend; the Nifty fell about 30% below trend in March 2020. Keep the later tranches for lower levels instead of spending everything at the first trigger.</p></li>
-      <li><b>For the Nifty, check earnings too.</b><p>Equity prices follow company earnings, so treat the Nifty levels as a cross-check alongside the P/E and your valuation tilts, not on their own. Add the 2024–26 base to the config once the index breaks out of it.</p></li>
+      <li><b>For the Nifty and Nasdaq-100, check earnings too.</b><p>Equity prices follow company earnings, so treat these levels as a cross-check alongside the P/E and your valuation tilts, not on their own. Add the Nifty's 2024–26 base to the config once the index breaks out of it.</p></li>
+      <li><b>The Nasdaq-100 zone rests on recent bases only.</b><p>The index has grown about 18% a year since 2009, far above its 12% long-run rate, so its 2010–2019 bases project 40–50% below today. If growth returns to the long-run rate, the fair value is much lower than this zone shows. Follow the US-slot rules: one order to close the gap, a yearly top-up, no small monthly buys.</p></li>
       <li><b>Review the assumptions every quarter.</b><p>Bases, growth rates and the gold premium live in <code>data/metals_config.json</code>. Cut the gold premium toward 10% if central-bank buying falls back toward ~500 t a year.</p></li>
       <li><b>Big decisions still go through the Bull/Bear/Judge council.</b><p>This page is a rules-based signal, not investment advice.</p></li>
     </ul>
   </section>
 
-  <p class="muted">Data: Stooq spot prices (fallback: Yahoo Finance futures) for metals, Yahoo Finance ^NSEI for the Nifty 50, Yahoo Finance / AMFI for Gold BeES, Silver BeES and Nifty BeES, refreshed every weekday evening by a GitHub Action. <a href="../">Back to Gold Phase Radar</a></p>
+  <p class="muted">Data: Stooq spot prices (fallback: Yahoo Finance futures) for metals, Yahoo Finance ^NSEI for the Nifty 50, ^NDX and QQQM for the Nasdaq-100, Yahoo Finance / AMFI for Gold BeES, Silver BeES and Nifty BeES, refreshed every weekday evening by a GitHub Action. <a href="../">Back to Gold Phase Radar</a></p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
@@ -130,7 +131,9 @@ code,.f{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const usd = (v, m) => { if (v == null) return '—'; const a = (S && S.metals[m]) || {}; const d = a.decimals ?? (m === 'silver' ? 2 : 0);
   return (a.unit ?? '$') + Number(v).toLocaleString(a.kind === 'equity' ? 'en-IN' : 'en-US', {minimumFractionDigits: d, maximumFractionDigits: d}); };
-const ASSETS = () => ['gold', 'silver', 'nifty'].filter(k => S.metals[k]);
+const ASSETS = () => ['gold', 'silver', 'nifty', 'nasdaq'].filter(k => S.metals[k]);
+const etfp = (e, v) => v == null ? '—' : (e && e.currency === '$') ? '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : inr(v);
+const ACOL = {gold: '--gold', silver: '--silver', nifty: '--equity', nasdaq: '--nasdaq'};
 const inr = v => v == null ? '—' : '₹' + Number(v).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const pct = (v, d=1) => v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(d) + '%';
 const dLabel = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
@@ -164,14 +167,14 @@ function init() {
 function press(sel, b) { document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b)); }
 
 function card(m) {
-  const d = S.metals[m], col = m === 'gold' ? 'var(--gold)' : m === 'silver' ? 'var(--silver)' : 'var(--equity)';
+  const d = S.metals[m], col = `var(${ACOL[m]})`;
   const lo = Math.min(d.tiers[d.tiers.length - 1].usd, d.price) * 0.92, hi = Math.max(d.zone_hi, d.price) * 1.06;
   const x = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
   const ticks = d.tiers.map(t => `<span class="tk" style="left:${x(t.usd)}" title="${esc(t.name)} ${usd(t.usd, m)}"></span>`).join('');
   const nt = d.next_tier;
   return `<article class="card mcard" style="--c:${col}">
     <div class="row"><h2>${d.name}</h2><span class="chip ${d.status < 0 ? 'above' : 'buy'}">${esc(d.status_label)}</span></div>
-    <div class="row"><span class="big">${usd(d.price, m)}</span><span class="muted">${d.etf ? esc(d.etf.name) + ' ' + inr(d.etf.price) + ' (' + dLabel(d.etf.date) + ')' : ''}</span></div>
+    <div class="row"><span class="big">${usd(d.price, m)}</span><span class="muted">${d.etf ? esc(d.etf.name) + ' ' + etfp(d.etf, d.etf.price) + ' (' + dLabel(d.etf.date) + ')' : ''}</span></div>
     <div class="meter" aria-hidden="true"><span class="bar"></span><span class="z" style="left:${x(d.zone_lo)};width:calc(${x(d.zone_hi)} - ${x(d.zone_lo)})"></span>${ticks}<span class="now" style="left:${x(d.price)}"></span></div>
     <div class="kv">
       <div><span class="k">Fair zone today</span><b>${usd(d.zone_lo, m)} – ${usd(d.zone_hi, m)}</b></div>
@@ -179,12 +182,12 @@ function card(m) {
       <div><span class="k">Trend value (bases)</span><b>${usd(d.normal_lo, m)} – ${usd(d.normal_hi, m)}</b></div>
       <div><span class="k">Next level</span><b>${nt ? esc(nt.name) + ' at ' + usd(nt.usd, m) + ' (' + pct(nt.drop_pct) + ')' : 'All levels reached'}</b></div>
     </div>
-    <p class="muted">${nt && d.etf ? `${esc(d.etf.name)} trigger for the next level: <b>${inr(nt.usd * d.etf.ratio)}</b> at today's ETF-to-${esc(d.name)} ratio.` : ''}</p>
+    <p class="muted">${nt && d.etf ? `${esc(d.etf.name)} trigger for the next level: <b>${etfp(d.etf, nt.usd * d.etf.ratio)}</b> at today's ETF-to-${esc(d.name)} ratio.` : ''}</p>
   </article>`;
 }
 
 function draw() {
-  const d = S.metals[M], ser = SER.metals[M], col = css(M === 'gold' ? '--gold' : M === 'silver' ? '--silver' : '--equity');
+  const d = S.metals[M], ser = SER.metals[M], col = css(ACOL[M]);
   document.getElementById('unitnote').textContent = d.unit_label || 'USD per troy ounce';
   const t = ser.t.map(s => Date.parse(s + 'T00:00:00Z'));
   const pts = arr => arr.map((v, i) => ({x: t[i], y: v}));
@@ -237,8 +240,8 @@ function tierTable(d) {
   document.getElementById('t-metal').textContent = d.name;
   const e = d.etf;
   document.getElementById('tiers').innerHTML = `<thead><tr><th>Level</th><th>Share of gap</th><th class="l">Rule</th><th>${d.kind === 'equity' ? 'Index level' : 'USD / oz'}</th><th>${e ? esc(e.name) : 'ETF'}</th><th>From today</th><th>Status</th></tr></thead><tbody>` +
-    `<tr><td>Today</td><td></td><td class="l">Latest price</td><td>${usd(d.price, M)}</td><td>${e ? inr(e.price) : '—'}</td><td></td><td></td></tr>` +
-    d.tiers.map(t => `<tr class="${t.hit ? 'hit' : ''}"><td>${esc(t.name)}</td><td>${Math.round(t.share * 100)}%</td><td class="l">${esc(t.rule)}</td><td>${usd(t.usd, M)}</td><td>${inr(t.etf)}</td><td>${pct(t.gap_pct)}</td><td>${t.hit ? 'Reached' : 'Waiting'}</td></tr>`).join('') + '</tbody>';
+    `<tr><td>Today</td><td></td><td class="l">Latest price</td><td>${usd(d.price, M)}</td><td>${e ? etfp(e, e.price) : '—'}</td><td></td><td></td></tr>` +
+    d.tiers.map(t => `<tr class="${t.hit ? 'hit' : ''}"><td>${esc(t.name)}</td><td>${Math.round(t.share * 100)}%</td><td class="l">${esc(t.rule)}</td><td>${usd(t.usd, M)}</td><td>${etfp(e, t.etf)}</td><td>${pct(t.gap_pct)}</td><td>${t.hit ? 'Reached' : 'Waiting'}</td></tr>`).join('') + '</tbody>';
   document.getElementById('t-note').textContent = d.status < 0
     ? `Above every level: keep the SIP running and add no lumpsum. ${d.next_tier ? d.name + ' needs to fall ' + Math.abs(d.next_tier.drop_pct).toFixed(1) + '% to reach "' + d.next_tier.name + '".' : ''}`
     : `"${d.tiers[d.status].name}" is reached: deploy that tranche's share of the remaining allocation gap (after the emergency fund is in place). Lower tranches wait for their own levels.`;
@@ -257,7 +260,7 @@ function calc(d) {
     ${prem ? `<li><b>Premium: ${Math.round(d.premium[0] * 100)}–${Math.round(d.premium[1] * 100)}%.</b><p>${esc(d.premium_note)}</p></li>` : ''}
     <li><b>Fair zone: ${usd(d.zone_lo, M)} – ${usd(d.zone_hi, M)}.</b><p>${esc(d.zone_calc)}.</p></li>
     <li><b>Buy levels.</b><p>${d.tiers.map(t => `${esc(t.name)} = ${esc(t.rule)} = ${usd(t.usd, M)}`).join('; ')}.</p></li>
-    <li><b>${e ? esc(e.name) : 'ETF'} prices.</b><p>${e ? `ETF price ÷ ${M} price on ${dLabel(e.date)} = ${inr(e.price)} ÷ ${usd(d.price, M)} = ${e.ratio.toFixed(5)} (60-day median ${e.ratio_median60.toFixed(5)}). Each USD level × this ratio gives the ETF trigger, ${d.kind === 'equity' ? 'so it already accounts for the ETF\'s unit size and tracking difference.' : 'so it already includes the rupee rate and India\'s import duty.'} The page warns if the ratio jumps more than 5%.` : 'ETF price unavailable today.'}</p></li>
+    <li><b>${e ? esc(e.name) : 'ETF'} prices.</b><p>${e ? `ETF price ÷ ${M} price on ${dLabel(e.date)} = ${etfp(e, e.price)} ÷ ${usd(d.price, M)} = ${e.ratio.toFixed(5)} (60-day median ${e.ratio_median60.toFixed(5)}). Each USD level × this ratio gives the ETF trigger, ${d.kind === 'equity' ? 'so it already accounts for the ETF\'s unit size and tracking difference.' : 'so it already includes the rupee rate and India\'s import duty.'} The page warns if the ratio jumps more than 8% (Indian ETFs close before the US trading day ends, so smaller gaps are normal on big days).` : 'ETF price unavailable today.'}</p></li>
     <li><b>Data checks.</b><p>Sources today: ${esc((S.sources || []).join('; ') || 'kept from previous run')}. The update fails loudly (and GitHub emails you) if prices are more than 5 days old or a daily move exceeds 15%; this page also shows a warning if it has not refreshed for 4 days.</p></li>`;
 }
 </script>

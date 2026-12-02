@@ -1,5 +1,5 @@
 {
- "_note": "Edit this file to change bases, growth rates, premium or tiers. Metals are USD per troy ounce, Nifty 50 is index points; monthly averages. Base price = average of the 3 months around the base's middle month.",
+ "_note": "Edit this file to change bases, growth rates, premium or tiers. Metals are USD per troy ounce, Nifty 50 and Nasdaq-100 are index points; monthly averages. Base price = average of the 3 months around the base's middle month.",
  "gold": {
   "name": "Gold",
   "growth": 0.08,
@@ -284,6 +284,114 @@
    "name": "Nifty BeES",
    "yahoo": "NIFTYBEES.NS",
    "mfapi_search": "Nippon India ETF Nifty 50 BeES"
+  }
+ },
+ "nasdaq": {
+  "name": "Nasdaq-100",
+  "unit": "",
+  "unit_label": "Nasdaq-100 index points (USD, price index, no dividends)",
+  "decimals": 0,
+  "kind": "equity",
+  "growth": 0.12,
+  "growth_note": "Median and average of every 15- and 20-year rolling period of the Nasdaq-100 price index since 1985 (11.3-12.6%). The index has grown about 18% a year since 2009, so older bases project far below today; only recent bases are used, as with gold.",
+  "premium": [
+   0,
+   0
+  ],
+  "premium_note": "No premium.",
+  "zone_method": "minmax_premium",
+  "bases": [
+   {
+    "label": "2004-2006",
+    "start": "2004-10",
+    "end": "2006-10",
+    "lo": 1447,
+    "hi": 1715,
+    "mid": "2005-10",
+    "base": 1600,
+    "include": false,
+    "why": "Old base; 21 years of compounding, and the index's makeup and profitability have changed a lot since."
+   },
+   {
+    "label": "2010-2012",
+    "start": "2010-10",
+    "end": "2012-02",
+    "lo": 2066,
+    "hi": 2567,
+    "mid": "2011-06",
+    "base": 2333,
+    "include": false,
+    "why": "The index has grown ~18% a year since, far above the 12% long-run rate, so this base projects ~50% below today."
+   },
+   {
+    "label": "2014-2016",
+    "start": "2014-08",
+    "end": "2016-07",
+    "lo": 3965,
+    "hi": 4653,
+    "mid": "2015-07",
+    "base": 4477,
+    "include": false,
+    "why": "Same issue: projects ~40% below today at the long-run rate."
+   },
+   {
+    "label": "2018-2019",
+    "start": "2018-01",
+    "end": "2019-10",
+    "lo": 6498,
+    "hi": 7898,
+    "mid": "2018-11",
+    "base": 6842,
+    "include": false,
+    "why": "Same issue: projects ~38% below today at the long-run rate."
+   },
+   {
+    "label": "2021-2023",
+    "start": "2021-01",
+    "end": "2023-05",
+    "lo": 11212,
+    "hi": 16237,
+    "mid": "2022-03",
+    "base": 14182,
+    "include": true,
+    "why": "Recent base (2021 top, 2022 bear market, recovery)."
+   },
+   {
+    "label": "2024-2025",
+    "start": "2024-05",
+    "end": "2025-06",
+    "lo": 18351,
+    "hi": 21914,
+    "mid": "2024-11",
+    "base": 20798,
+    "include": true,
+    "why": "Recent base (includes the April 2025 tariff sell-off)."
+   }
+  ],
+  "tiers": [
+   {
+    "key": "t1",
+    "name": "Start buying",
+    "rule": "zone_hi",
+    "share": 0.3
+   },
+   {
+    "key": "t2",
+    "name": "Bulk buy",
+    "rule": "zone_lo",
+    "share": 0.4
+   },
+   {
+    "key": "t3",
+    "name": "Final tranche",
+    "rule": "trend*0.8",
+    "share": 0.3
+   }
+  ],
+  "etf": {
+   "name": "QQQM",
+   "yahoo": "QQQM",
+   "currency": "$"
   }
  }
 }
