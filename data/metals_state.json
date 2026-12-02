@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02T17:27+05:30",
+ "updated_at": "2026-12-03T01:03+05:30",
  "sources": [
   "gold: yahoo GC=F",
   "silver: yahoo SI=F",
@@ -13,8 +13,8 @@
   "gold": {
    "name": "Gold",
    "date": "2026-12-02",
-   "price": 3659.5,
-   "age_days": 0,
+   "price": 3691.3,
+   "age_days": 1,
    "growth": 0.08,
    "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.7-8.2%).",
    "premium": [
@@ -28,14 +28,14 @@
    "zone_lo": 3058.83,
    "zone_hi": 3405.16,
    "zone_calc": "low = lowest projection 2,659.86 x 1.15; high = highest projection 2,837.63 x 1.20",
-   "vs_zone_hi_pct": 7.5,
-   "vs_normal_pct": 33.1,
+   "vs_zone_hi_pct": 8.4,
+   "vs_normal_pct": 34.3,
    "status": -1,
    "status_label": "Above fair zone: SIP only",
    "next_tier": {
     "name": "Start buying",
     "usd": 3405.16,
-    "drop_pct": -7.0
+    "drop_pct": -7.8
    },
    "tiers": [
     {
@@ -44,8 +44,8 @@
      "share": 0.25,
      "rule": "top of fair zone",
      "usd": 3405.16,
-     "etf": 95.12,
-     "gap_pct": -7.0,
+     "etf": 94.3,
+     "gap_pct": -7.8,
      "hit": false
     },
     {
@@ -54,8 +54,8 @@
      "share": 0.35,
      "rule": "bottom + 70% of zone width",
      "usd": 3301.26,
-     "etf": 92.21,
-     "gap_pct": -9.8,
+     "etf": 91.42,
+     "gap_pct": -10.6,
      "hit": false
     },
     {
@@ -64,16 +64,16 @@
      "share": 0.4,
      "rule": "bottom of fair zone",
      "usd": 3058.83,
-     "etf": 85.44,
-     "gap_pct": -16.4,
+     "etf": 84.71,
+     "gap_pct": -17.1,
      "hit": false
     }
    ],
    "etf": {
     "name": "Gold BeES",
     "date": "2026-12-02",
-    "price": 102.22000122070312,
-    "ratio": 0.027932778035442855,
+    "price": 102.22,
+    "ratio": 0.027692140613833797,
     "ratio_median60": 0.02877583981753312
    },
    "bases": [
@@ -139,8 +139,8 @@
   "silver": {
    "name": "Silver",
    "date": "2026-12-02",
-   "price": 44.1,
-   "age_days": 0,
+   "price": 44.86,
+   "age_days": 1,
    "growth": 0.076,
    "growth_note": "Median and average of every 15- and 20-year rolling period since 1990 (7.4-7.8%).",
    "premium": [
@@ -154,14 +154,14 @@
    "zone_lo": 28.88,
    "zone_hi": 39.83,
    "zone_calc": "low = average of the lower half of projections (26.37, 31.38); high = average of the upper half (36.48, 43.19)",
-   "vs_zone_hi_pct": 10.7,
-   "vs_normal_pct": 28.4,
+   "vs_zone_hi_pct": 12.6,
+   "vs_normal_pct": 30.6,
    "status": -1,
    "status_label": "Above fair zone: SIP only",
    "next_tier": {
     "name": "Start buying",
     "usd": 39.83,
-    "drop_pct": -9.7
+    "drop_pct": -11.2
    },
    "tiers": [
     {
@@ -170,8 +170,8 @@
      "share": 0.2,
      "rule": "top of fair zone",
      "usd": 39.83,
-     "etf": 130.66,
-     "gap_pct": -9.7,
+     "etf": 128.43,
+     "gap_pct": -11.2,
      "hit": false
     },
     {
@@ -180,8 +180,8 @@
      "share": 0.25,
      "rule": "middle of fair zone",
      "usd": 34.35,
-     "etf": 112.69,
-     "gap_pct": -22.1,
+     "etf": 110.77,
+     "gap_pct": -23.4,
      "hit": false
     },
     {
@@ -190,8 +190,8 @@
      "share": 0.3,
      "rule": "bottom + 25% of zone width",
      "usd": 31.62,
-     "etf": 103.7,
-     "gap_pct": -28.3,
+     "etf": 101.94,
+     "gap_pct": -29.5,
      "hit": false
     },
     {
@@ -200,16 +200,16 @@
      "share": 0.25,
      "rule": "lowest base projection",
      "usd": 26.37,
-     "etf": 86.51,
-     "gap_pct": -40.2,
+     "etf": 85.04,
+     "gap_pct": -41.2,
      "hit": false
     }
    ],
    "etf": {
     "name": "Silver BeES",
     "date": "2026-12-02",
-    "price": 144.63999938964844,
-    "ratio": 3.2801903931400336,
+    "price": 144.64,
+    "ratio": 3.2242531884099868,
     "ratio_median60": 3.431129163441926
    },
    "bases": [
@@ -276,7 +276,7 @@
    "name": "Nifty 50",
    "date": "2026-12-02",
    "price": 25670.0,
-   "age_days": 0,
+   "age_days": 1,
    "growth": 0.12,
    "growth_note": "Median and average of every 15- and 20-year rolling period of the Nifty 50 price index since 2000 (11.6-13.4%); the 20-year figure is flattered by low starting points in 2000-2006, so 12% is used.",
    "premium": [
@@ -334,9 +334,9 @@
    "etf": {
     "name": "Nifty BeES",
     "date": "2026-12-02",
-    "price": 292.6499938964844,
-    "ratio": 0.011400467233988484,
-    "ratio_median60": 0.011407040526174507
+    "price": 292.65,
+    "ratio": 0.011400467471756914,
+    "ratio_median60": 0.011407040403860716
    },
    "bases": [
     {
@@ -425,6 +425,8 @@
    "kind": "equity"
   }
  },
- "usdinr": 92.98,
- "problems": []
+ "usdinr": 92.97,
+ "problems": [
+  "Silver BeES ratio moved -6.0% vs its 60-day median; ETF trigger prices may be off."
+ ]
 }
