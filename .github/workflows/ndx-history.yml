@@ -1,0 +1,27 @@
+name: One-off NDX history
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/ndx-history.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install yfinance pandas
+      - run: |
+          python - <<'PY'
+          import yfinance as yf
+          for t, f in [("^NDX", "data/ndx_history_daily.csv"), ("QQQM", "data/qqqm_history_daily.csv")]:
+              d = yf.download(t, start="1985-01-01", auto_adjust=False, progress=False)["Close"]
+              d.to_csv(f); print(t, len(d))
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ndx_history_daily.csv data/qqqm_history_daily.csv
+          git commit -m "One-off NDX history" && git pull --rebase -q && git push
